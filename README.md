@@ -48,6 +48,23 @@ Both portfolios start from the same capital ($315,357,771.28 COP) and follow the
 - The ETF portfolio returned -2.60% net since opening, against +0.16% for the S&P 500 in total return (^SP500TR). Neither test met the condition this month.
 - The ICOLCAP condition was met in the first month, so that withdrawal was executed and left the portfolio. At this cutoff the portfolio starts from the position left by the first month, and the first month's margin does not carry over.
 
+## Third-month results (cutoff: November 25, 2026)
+
+| | ETF portfolio | ICOLCAP portfolio |
+|---|---|---|
+| Net return on capital | -11.71% | -6.33% |
+| Value after the CDT-equivalent withdrawal vs. capital | **-12.62%** (not met) | **-7.35%** (not met) |
+
+![ETF portfolio performance](images/etfs_portfolio_comparison_cutoff_2026-11-25.png)
+
+![CDT test waterfall: ETF portfolio](images/cdt_waterfall_2026-11-25.png)
+
+![ICOLCAP test waterfall](images/icolcap_waterfall_2026-11-25.png)
+
+- The ETF portfolio returned -11.71% net since opening, against -6.18% for the S&P 500 in total return (^SP500TR). In the third month alone it fell -9.36% while the S&P 500 total return fell about -6.33%: the sharpest month so far, driven by artificial-intelligence and semiconductor stocks, with energy, gold, copper and bitcoin also falling. Neither test met the condition.
+- ICOLCAP closed at $23,200 COP (-5.96% in the month). For the first time the withdrawal would have been covered entirely with cash (dividends included), without selling units, but the portfolio would still end 7.35% below the reference capital.
+- The Colombian peso depreciated sharply in November, which favors the dollar-denominated ETF portfolio when measured in pesos but does not affect ICOLCAP; the two results remain two answers to the same question under different conditions.
+
 ## Repository structure
 
 ```
@@ -76,6 +93,10 @@ etf-portfolio-vs-cdt-analysis/
   - [ETF portfolio: executive report](reports/executive_report_etfs_oct26_2026.pdf)
   - [CDT equivalence test (ETF portfolio)](reports/executive_report_cdt_oct26_2026.pdf)
   - [ICOLCAP equivalence test](reports/executive_report_icolcap_oct26_2026.pdf)
+- Third month (cutoff: November 25, 2026)
+  - [ETF portfolio: executive report](reports/executive_report_etfs_nov25_2026.pdf)
+  - [CDT equivalence test (ETF portfolio)](reports/executive_report_cdt_nov25_2026.pdf)
+  - [ICOLCAP equivalence test](reports/executive_report_icolcap_nov25_2026.pdf)
 
 ## Methodology highlights
 
@@ -101,7 +122,7 @@ Each script has a parameters section at the top (cutoff date, exchange rates, fe
 - Fees and exchange rates come from Global66 and Trii quotes; Global66 changes its fees by day and amount range, so exit fees are a documented assumption.
 - ICOLCAP prices and dividends are entered manually (no free API from the Colombian Stock Exchange).
 - The ICOLCAP script chains monthly cutoffs: each one starts from the position left by the previous one. The ETF and CDT scripts run from the initial ledger; a sale executed in a given month would be added to the ledger by hand.
-- **Note on SOXX:** SOXX had a 3-for-1 stock split in November 2026 (after the October 26 cutoff). The reports in this repository predate it. Yahoo Finance now returns SOXX prices adjusted for the split, so running the ETF and CDT scripts with the October 26 cutoff today will show different SOXX values than the reports. The scripts will be updated for the split with the next cutoff (November 25, 2026).
+- Note on SOXX: SOXX had a 3-for-1 stock split in November 2026 (after the October 26 cutoff). Yahoo Finance returns the whole SOXX history adjusted for the split, so the ETF and CDT scripts now record the original purchase in post-split shares (20 shares at $506.18 become 60 shares at $506.18 / 3; the total cost does not change). The September and October reports predate the split and their figures do not change: querying those dates with the updated scripts gives the same values.
 - No withholding tax on dividends is applied (amounts are below the exemption threshold).
 
 ## Tools
