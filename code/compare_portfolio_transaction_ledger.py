@@ -20,6 +20,17 @@ never affects the value on September 5 — so the same script can be used to
 query ANY past cutoff date (August 25, September 17, September 25, today)
 without needing a different "frozen" version for each report.
 
+STOCK-SPLIT ADJUSTMENT (SOXX, 3-for-1, Nov 5, 2026):
+
+Yahoo returns the FULL history of every ETF already adjusted for splits. For
+that reason, when an ETF splits, ALL of its purchases in the transaction ledger
+must be expressed in post-split shares: quantity x ratio and price / ratio
+(the total cost of the purchase does not change). For SOXX: 20 shares at
+$506.18 become 60 shares at $506.18 / 3. Reports generated before the split
+(up to the Oct 26, 2026 cutoff) were produced with the original quantities and
+their figures do not change: querying those dates today with the adjusted
+ledger gives the same values.
+
 Project: capital markets analysis (simulated ETF portfolio)
 """
 
@@ -39,6 +50,9 @@ os.makedirs("outputs", exist_ok=True)
 #   POSITIVE quantity -> purchase / cash inflow
 #   NEGATIVE quantity -> sale
 #
+# SPLITS: if an ETF splits, its purchases are expressed in post-split shares
+# (quantity x ratio, price / ratio). See the SOXX case below.
+#
 # The special ticker "CASH" represents uninvested cash — its "price" is
 # always 1.00 and never changes (it earns no return).
 # Dividends are NOT written here by hand — the script adds them
@@ -52,7 +66,13 @@ transactions = [
     {"date": "2026-08-25", "ticker": "MAGS", "quantity": 119, "price": 67.20},
     {"date": "2026-08-25", "ticker": "IWM",  "quantity": 17,  "price": 297.97},
     {"date": "2026-08-25", "ticker": "XLK",  "quantity": 44,  "price": 180.05},
-    {"date": "2026-08-25", "ticker": "SOXX", "quantity": 20,  "price": 506.18},
+    # SOXX — 3-for-1 stock split (trading at the new price since Nov 5, 2026).
+    # Original purchase: 20 shares at $506.18 (total cost $10,123.60).
+    # Post-split equivalent: 60 shares at 506.18 / 3 (same total cost).
+    # It is written as "506.18 / 3" and NOT as 168.73 so that the total cost
+    # stays exact to the cent and the invested capital and the actual capital
+    # disbursed do not change.
+    {"date": "2026-08-25", "ticker": "SOXX", "quantity": 60,  "price": 506.18 / 3},
     {"date": "2026-08-25", "ticker": "XLV",  "quantity": 46,  "price": 174.70},
     {"date": "2026-08-25", "ticker": "XLE",  "quantity": 127, "price": 63.11},
     {"date": "2026-08-25", "ticker": "KBWB", "quantity": 52,  "price": 96.15},
@@ -76,7 +96,7 @@ end_date     = (date.today() + timedelta(days=1)).isoformat()  # one day AFTER t
 
 # Cutoff date to report (for reports, e.g. the close of a month). If left
 # as None, the report only shows today's figures.
-report_date = "2026-09-25"
+report_date = "2026-11-25"  # e.g. "2026-09-25" or None for today
 
 # ---------------------------------------------------------------
 # 1.1 CURRENCY-CONVERSION COSTS (Global66)

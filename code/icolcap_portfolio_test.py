@@ -99,16 +99,19 @@ cdt_monthly_rate = (1 + cdt_annual_rate) ** (1 / 12) - 1   # ≈ 1.0237%
 # --- Dates and prices entered by hand (COP per unit) ---
 opening_date = date(2026, 8, 25)
 opening_price = 24_721
-cutoff_date = date(2026, 10, 26)     # cutoff to evaluate
+cutoff_date = date(2026, 11, 25)     # cutoff to evaluate
 closing_prices = {                   # one price per cutoff, in chronological order
     date(2026, 9, 25): 25_846,
     date(2026, 10, 26): 24_670,
+    date(2026, 11, 25): 23_200,
 }
 
-# --- Dividends per unit, by PAYMENT date (issuer dates) ---
+# --- Dividends per unit, by EX-DIVIDENDO date (issuer dates) ---
 dividends = [
-    (date(2026, 9, 4), 4.92),      # record date Aug 31, 2026
-    (date(2026, 10, 6), 154.84),   # record date Sep 30, 2026
+    (date(2026, 8, 30), 4.92),      # record date Aug 30, 2026
+    (date(2026, 9, 29), 154.84),   # record date Sep 29, 2026
+    (date(2026, 10, 29), 191.89),   # record date Oct 29, 2026
+    (date(2026, 11, 26), 1.44),   # record date Nov 26, 2026
 ]
 
 

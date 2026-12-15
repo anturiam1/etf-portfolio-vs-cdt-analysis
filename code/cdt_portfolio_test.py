@@ -58,6 +58,15 @@ Rules of the experiment (agreed before writing the code):
 
 6. Positions at a loss are never liquidated under any circumstances.
 
+STOCK-SPLIT ADJUSTMENT (SOXX 3-for-1, Nov 2026):
+Yahoo Finance returns the WHOLE price history already adjusted for splits.
+After SOXX's 3-for-1 split (record Nov 3, distribution Nov 4, trading
+split-adjusted from Nov 5, 2026), the original purchase (20 shares at
+$506.18) must be expressed in post-split shares: 20 x 3 = 60 shares at
+$506.18 / 3. The total cost is exactly the same ($10,123.60), so the
+capital invested and the capital disbursed do not change. Any future SOXX
+sale must also be recorded in post-split shares.
+
 Project: capital markets analysis (simulated ETF portfolio)
 """
 
@@ -73,6 +82,10 @@ import matplotlib.ticker as mticker
 # Dividends are NOT written here by hand — the script adds them
 # automatically further below (section 6), dated on their actual payment
 # day, just like in the main script.
+#
+# SPLITS: if a ticker splits, express ALL its purchases in post-split
+# shares: quantity x ratio, price / ratio (write it as a division, e.g.
+# 506.18 / 3, so the total cost stays exact).
 
 transactions = [
     # --- Portfolio opening: August 25, 2026 ---
@@ -81,7 +94,10 @@ transactions = [
     {"date": "2026-08-25", "ticker": "MAGS", "quantity": 119, "price": 67.20},
     {"date": "2026-08-25", "ticker": "IWM",  "quantity": 17,  "price": 297.97},
     {"date": "2026-08-25", "ticker": "XLK",  "quantity": 44,  "price": 180.05},
-    {"date": "2026-08-25", "ticker": "SOXX", "quantity": 20,  "price": 506.18},
+    # SOXX 3-for-1 split (Nov 2026): originally 20 shares at $506.18.
+    # Expressed in post-split shares: 20 x 3 = 60 shares at 506.18 / 3.
+    # Total cost unchanged: 60 x (506.18 / 3) = $10,123.60.
+    {"date": "2026-08-25", "ticker": "SOXX", "quantity": 60,  "price": 506.18 / 3},
     {"date": "2026-08-25", "ticker": "XLV",  "quantity": 46,  "price": 174.70},
     {"date": "2026-08-25", "ticker": "XLE",  "quantity": 127, "price": 63.11},
     {"date": "2026-08-25", "ticker": "KBWB", "quantity": 52,  "price": 96.15},
@@ -106,22 +122,22 @@ transactions = [
 # =================================================================
 portfolio_opening_date = "2026-08-25"
 period_start_date      = "2026-08-25"
-cutoff_date            = "2026-09-25"
-download_until_date    = "2026-09-26"   # one day after cutoff_date (yfinance "end" is exclusive)
+cutoff_date            = "2026-11-25"
+download_until_date    = "2026-11-26"   # one day after cutoff_date (yfinance "end" is exclusive)
 
 # Global66 rates (NOT the official TRM)
 global66_entry_rate = 3074.50   # COP/USD, Aug 20, 2026 (assumed transfer; arrives Aug 25). Fixed.
-global66_exit_rate  = 3329.61   # COP/USD, cutoff day (selling USD) <-- update every month
+global66_exit_rate  = 3587.03   # COP/USD, cutoff day (selling USD) <-- update every month
 
 cdt_annual_rate = 0.13
 cdt_monthly_rate = (1 + cdt_annual_rate) ** (1/12) - 1   # ≈ 1.0237%
 
 entry_fee_pct = 0.014   # Global66, COP -> USD, Method B (divide): sent = net / (1 - fee)
 gmf_pct       = 0.004   # 4x1000 / GMF — State tax, independent of Global66
-exit_fee_pct  = 0.03    # Global66, USD -> COP, "exchange-rate cost" on the USD amount
+exit_fee_pct  = 0.03   # Global66, USD -> COP, "exchange-rate cost" on the USD amount
 
-# Range of amounts (USD) for which the 3% exit fee was quoted (Oct 15, 2026).
-exit_fee_range_usd = (950, 1000)
+# Range of amounts (USD) for which the 2% exit fee was quoted (Oct 26, 2026).
+exit_fee_range_usd = (900, 950)
 
 if global66_exit_rate is None:
     raise ValueError(
